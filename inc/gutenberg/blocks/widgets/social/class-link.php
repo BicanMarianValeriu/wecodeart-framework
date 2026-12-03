@@ -9,13 +9,14 @@
  * @subpackage  Gutenberg\Blocks
  * @copyright   Copyright (c) 2025, WeCodeArt Framework
  * @since		6.2.9
- * @version		6.4.1
+ * @version		6.8.3
  */
 
 namespace WeCodeArt\Gutenberg\Blocks\Widgets\Social;
 
 defined( 'ABSPATH' ) || exit;
 
+use WP_Block;
 use WeCodeArt\Singleton;
 use WeCodeArt\Gutenberg\Blocks;
 use WeCodeArt\Gutenberg\Blocks\Dynamic;
@@ -68,7 +69,7 @@ class Link extends Dynamic {
 	 *
 	 * @return 	string 	The block markup.
 	 */
-	public function render( array $attributes = [], string $content = '', object $block = null ): string {
+	public function render( array $attributes = [], string $content = '', WP_Block $block = null ): string {
 		$is_sharing	= wecodeart( 'blocks' )->get( 'core/social-links' )::is_sharing_variation( $block->context );
 
 		if ( $is_sharing ) {

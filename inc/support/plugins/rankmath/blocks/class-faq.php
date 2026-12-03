@@ -9,7 +9,7 @@
  * @subpackage  RankMath\Blocks
  * @copyright   Copyright (c) 2025, WeCodeArt Framework
  * @since		6.1.2
- * @version		6.4.2
+ * @version		6.8.3
  */
 
 namespace WeCodeArt\Support\Plugins\RankMath\Blocks;
@@ -43,10 +43,12 @@ class Faq extends Dynamic {
 
 	/**
 	 * Block args.
+	 * 
+	 * @param	array $current	Existing register args
 	 *
 	 * @return 	array
 	 */
-	public function block_type_args(): array {
+	public function block_type_args( $current ): array {
 		return [
 			'render_callback'  	=> [ $this, 'render' ],
 			'style'				=> [ $this->get_asset_handle(), 'wp-block-details' ]
@@ -70,22 +72,35 @@ class Faq extends Dynamic {
 	 * 
 	 * @return 	string
 	 */
-	public function render( array $attributes = [], string $content = '' ): string {
-		$condition = ( get_prop( $attributes, [ 'listStyle' ] ) === '' && get_prop( $attributes, [ 'titleWrapper' ] ) === 'div' );
+	public function render( array $attributes = [], string $content = '' ): string {		 
+		$dom		= wecodeart( 'dom' )::create( $content );
+		$sections	= wecodeart( 'dom' )::get_elements_by_class( $dom, 'rank-math-faq-item', 'div' );
 		
-		if( $condition ) { // Apply only for default styleing with div titles (so we respect block settings).
-			$dom		= wecodeart( 'dom' )::create( $content );
-			$sections	= wecodeart( 'dom' )::get_elements_by_class( $dom, 'rank-math-faq-item', 'div' );
-			$summaries	= wecodeart( 'dom' )::get_elements_by_class( $dom, 'rank-math-question', 'div' );
-
-			if( count( $sections ) ) {
-				array_walk( $sections, static fn( $section ) => wecodeart( 'dom' )::change_tag( $section, 'details' ) );
-				array_walk( $summaries, static fn( $summary ) => wecodeart( 'dom' )::change_tag( $summary, 'summary' ) );
+		if( count( $sections ) ) {
+			$wrapper    = get_prop( $attributes, [ 'titleWrapper' ], 'DIV' );
+			if( $wrapper !== 'DIV' ) {
+				wecodeart( 'styles' )->Utilities->load( [ 'my-0' ] );
 			}
 
+			$summaries	= wecodeart( 'dom' )::get_elements_by_class( $dom, 'rank-math-question', $wrapper );
+			array_walk( $sections, function( $section ) {
+				wecodeart( 'dom' )::add_classes( $section, [ 'wp-block-details' ] );
+				wecodeart( 'dom' )::change_tag( $section, 'details' );
+			} );
+
+			array_walk( $summaries, function( $summary ) use ( $dom, $wrapper ) {
+				if ( $wrapper !== 'DIV' ) {
+					$inner = $dom->createElement( $wrapper );
+					while ( $summary->firstChild ) {
+						$inner->appendChild( $summary->firstChild );
+					}
+					wecodeart( 'dom' )::add_classes( $inner, [ 'my-0' ] );
+					$summary->appendChild( $inner );
+				}
+				wecodeart( 'dom' )::change_tag( $summary, 'summary' );
+			} );
+
 			$content = wecodeart( 'dom' )::processor( $dom->saveHtml() );
-			$content->next_tag();
-			$content->add_class( 'wp-block-details' );
 		}
 
 		return (string) $content;
@@ -98,8 +113,8 @@ class Faq extends Dynamic {
 	 */
 	public function styles() {
 		return <<<CSS
-			.wp-block-rank-math-faq-block details[open] {
-				padding-bottom: 0;
+			.wp-block-rank-math-faq-block details + details {
+				border-top: 0;
 			}
 		CSS;
 	}

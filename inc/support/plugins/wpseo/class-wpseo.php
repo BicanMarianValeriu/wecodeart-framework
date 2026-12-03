@@ -9,7 +9,7 @@
  * @subpackage 	Support\Yoast SEO
  * @copyright   Copyright (c) 2025, WeCodeArt Framework
  * @since 		3.5
- * @version		6.3.7
+ * @version		6.8.3
  */
 
 namespace WeCodeArt\Support\Plugins;
@@ -178,7 +178,7 @@ class WPSeo implements Integration {
 
 			if( empty( $value ) ) continue;
 
-			$value 	= $key === 'twitter' ? $value = "https://twitter.com/${value}" : $value;
+			$value 	= $key === 'twitter' ? $value = "https://twitter.com/{$value}" : $value;
 			$value 	= esc_url( set_url_scheme( $value, 'https' ) );
 
 			$key 	= $key === 'url' ? 'link' : $key;

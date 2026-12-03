@@ -1,3 +1,7 @@
+v6.8.3
+- Updated - rankmath/faq-block improvements with core/details
+- Fixed - Deprecation warnings for some of the block filters
+
 v6.8.2
 - Removed - old post_gallery filter
 - Updated - core/details block css adjustments
